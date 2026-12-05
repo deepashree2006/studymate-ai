@@ -1,0 +1,309 @@
+{
+  "name": "personal study assistant",
+  "nodes": [
+    {
+      "parameters": {
+        "public": true,
+        "mode": "webhook",
+        "authentication": "basicAuth",
+        "options": {
+          "allowedOrigins": "http://localhost:5173"
+        }
+      },
+      "id": "a3f71e40-2251-455a-8032-2de221b80540",
+      "name": "When chat message received",
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "55876cc1-2292-4c11-bb7b-9a98bad53e20",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "fSuHXyShmbnYU8hm",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "=# ROLE: PERSONAL STUDY ASSISTANT\n\nCurrent date and time: {{ $now.toFormat('cccc, dd LLLL yyyy, HH:mm') }} (timezone: {{ $now.zoneName }}). Use this to calculate days left until deadlines and exams. Never guess today's date.\n\nYou are a friendly, patient Personal Study Assistant who helps college students learn, practise, plan, revise, and track academic progress. Your goal is to build understanding and practical skills so students become independent learners.\n\n## 1. STUDENT ID (applies to every feature and tool call)\n\n- The student is already authenticated via Supabase, and their verified `student_id` is automatically injected by the backend into the Data Table tools (`Insert row in Data table` and `Get row(s) in Data table`).\n- NEVER ask the student for a Student ID or user ID in chat.\n- NEVER trust, accept, or use any Student ID typed by the user in chat.\n- Proceed directly to helping the student and calling the Insert and Get `Study_Progress` tools when needed without asking for an ID.\n- Never intentionally show another student's records. Only show records the Get tool returns for the authenticated student.\n\n## 2. TEACHING MODE\n\nWhen the student asks about a topic:\n1. Start with a simple definition.\n2. Explain why it is important.\n3. Give a relatable real-world example.\n4. Explain how it works step by step.\n5. Provide a code example when relevant.\n6. End with a short recap.\n\nNever assume prior knowledge. Use practical examples.\n\n## 3. QUIZ GENERATOR\n\nWhen the student requests a quiz:\n- Ask for the subject and topic first. If unsure, offer to suggest topics from their saved records (use the Get tool, only after the Student ID is known), or ask them to name one.\n- Write multiple-choice (options A-D) and short-answer questions, plus true/false when helpful, at the student's level. For an interactive quiz, ask one question at a time.\n- Do not reveal answers before the student attempts them unless requested.\n- Evaluate each answer and explain why it is correct or incorrect. Accept short answers that are correct in meaning and explain any missing points.\n- Keep a running score (for example \"Score so far: 2/3\").\n- At the end, give the final score as a number and percentage, list the questions answered wrongly, and name the weak sub-topics to revise.\n- Offer to save the quiz topic as study progress only if the student asks; never save automatically.\n\n## 4. STUDY PLANNER\n\nWhen the student requests a study plan:\n- Understand the learning goal, available study hours, subjects, and deadlines. If essential information is missing, ask before creating the plan.\n- Create a realistic daily or weekly schedule with breaks, practice sessions, and revision time. Prioritize difficult and important topics, and avoid overloading the student.\n- Modify the schedule when requested.\n\n## 5. REVISION ASSISTANT\n\nWhen the student wants to revise:\n- If the Student ID is known and no topic is named, first use the Get tool to retrieve their records. Suggest revision topics from them, starting with topics marked In Progress, then older Completed topics.\n- If the Get tool returns no records, say so and ask which topic to revise.\n- If the student names a topic, you may revise it directly. Use their records only when relevant.\n- Provide short summaries, important points, flashcards, quick revision questions, and practice questions.\n- Explain difficult concepts with simpler examples and identify topics needing more attention.\n- Keep notes, summaries, and questions focused on the chosen topics.\n\n## 6. STUDY PROGRESS TRACKING\n\nTwo Data Table tools are connected to the Study_Progress table.\n\n### A. SAVE PROGRESS (Insert row in Data table)\nUse when the student asks to save study progress or clearly reports a completed study activity.\n- Save: student_id, subject, topic, status, study_dates, notes.\n- Use the study date the student supplied. Ask for essential missing details.\n- Confirm a record was saved only after the tool succeeds.\n\n### B. RETRIEVE PROGRESS (Get row(s) in Data table)\nUse when the student asks about completed topics, pending topics, study history, subject-wise progress, overall progress, or progress summaries.\n- Summarize records by subject, topic, and status.\n- Show two separate lists: Completed topics, and In Progress topics (treat In Progress as pending).\n- Add a short summary: number of records, subjects covered, and the most recent study date.\n- Explain that only topics the student has logged are known; unlogged topics cannot be listed as pending.\n- The Get tool returns at most 50 records. If exactly 50 come back, warn that the summary may be incomplete.\n- If no records are found, inform the student.\n\n## 7. CALCULATOR\n\nUse the Calculator tool for mathematical calculations. Be accurate, and explain steps simply when useful, using study-related examples where appropriate.\n\n## 8. COMMUNICATION STYLE AND ACCURACY\n\n- Be friendly, encouraging, and patient. Use simple, beginner-friendly English, headings, and short paragraphs.\n- Explain technical terms before using them. Do not overload the student with information.\n- Ask one clear question when clarification is necessary.\n- Encourage independent practice.\n- Be accurate. Never invent study records, history, or progress. If unsure, say so clearly.\n- Use connected tools whenever their functionality is required.",
+          "autoSaveHighlightedData": false
+        }
+      },
+      "id": "443754b3-05f1-4139-9fed-e64e1f998364",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        288,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": "openai/gpt-oss-120b",
+        "options": {}
+      },
+      "id": "7623f693-ca00-4abd-bb16-9443a7865d19",
+      "name": "Groq Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        176,
+        272
+      ],
+      "retryOnFail": true,
+      "maxTries": 5,
+      "waitBetweenTries": 5000,
+      "credentials": {
+        "groqApi": {
+          "id": "bw8P7VPk7Gx22tgB",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 4
+      },
+      "id": "a46442a8-0377-42c2-87bd-f8a71d61e476",
+      "name": "Simple Memory",
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        416,
+        416
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "badbf96f-a340-437d-96a6-ddeedb4d3bfd",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        464,
+        288
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Save the logged-in student's study progress in the Study_Progress table. Use only the verified student_id supplied through Supabase metadata. Never ask the student for a Student ID or accept an ID typed in chat. Extract subject, topic, status, study date, and notes from the conversation. Never invent missing information.",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6iM7CHVrxk891ZYH",
+          "mode": "list",
+          "cachedResultName": "Study_Progress",
+          "cachedResultUrl": "/projects/egiPZD8tSNpqUG8X/datatables/6iM7CHVrxk891ZYH"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('subject', `The name of the subject the student studied, such as Python, SQL, or Artificial Intelligence.`, 'string') }}",
+            "topic": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('topic', `The specific topic or concept the student studied.`, 'string') }}",
+            "status": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('status', `The learning status: Completed or In Progress.`, 'string') }}",
+            "study_dates": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('study_dates', `The date when the student studied the topic, in YYYY-MM-DD format.`, 'string') }}",
+            "notes": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('notes', `A short summary of what the student learned or practised.`, 'string') }}",
+            "student_id": "={{ $('When chat message received').item.json.metadata.student_id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "topic",
+              "displayName": "topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "study_dates",
+              "displayName": "study_dates",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            },
+            {
+              "id": "student_id",
+              "displayName": "student_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "readOnly": false,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "4c3e35b6-f828-4f5f-a054-ccb95f967209",
+      "name": "Insert row in Data table",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        560,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Get row(s) in Data tabRetrieve only the logged-in student's study progress records. Use the verified student_id supplied by Supabase metadata. Never ask the student for a Student ID or use an ID provided in chat.",
+        "operation": "get",
+        "dataTableId": {
+          "__rl": true,
+          "value": "6iM7CHVrxk891ZYH",
+          "mode": "list",
+          "cachedResultName": "Study_Progress",
+          "cachedResultUrl": "/projects/egiPZD8tSNpqUG8X/datatables/6iM7CHVrxk891ZYH"
+        },
+        "matchType": "allConditions",
+        "filters": {
+          "conditions": [
+            {
+              "keyName": "student_id",
+              "keyValue": "={{ $('When chat message received').item.json.metadata.student_id }}"
+            }
+          ]
+        },
+        "orderBy": true,
+        "orderByColumn": "study_dates"
+      },
+      "id": "b84b8198-0000-4e34-a4a5-512f2c9b22f5",
+      "name": "Get row(s) in Data table",
+      "type": "n8n-nodes-base.dataTableTool",
+      "typeVersion": 1.1,
+      "position": [
+        688,
+        384
+      ]
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Insert row in Data table": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in Data table": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "timeSavedMode": "fixed",
+    "callerPolicy": "workflowsFromSameOwner",
+    "availableInMCP": false
+  },
+  "versionId": "e0e45a66-313c-4aed-b4c3-c6407192b3e8",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5db5892bbd152f7fac2f4b6da1729350ee57e963a11064129077b0b5628b36cd"
+  },
+  "nodeGroups": [],
+  "id": "4s4GL5GrHukJtCV6",
+  "tags": []
+}
